@@ -301,8 +301,10 @@
         if (e.target === overlay) closeSearch();
     });
 
-    // Keyboard shortcut: Cmd/Ctrl + K
+    // Keyboard shortcut: Cmd/Ctrl + K or "/" when not editing text
     document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
         if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
             e.preventDefault();
             if (overlay.classList.contains('active')) {
@@ -310,6 +312,9 @@
             } else {
                 openSearch();
             }
+        } else if (e.key === '/' && !editing && !overlay.classList.contains('active')) {
+            e.preventDefault();
+            openSearch();
         }
         // Also close on Escape
         if (e.key === 'Escape' && overlay.classList.contains('active')) {

@@ -1,5 +1,5 @@
 /**
- * Pyodide In-Browser Python Runner & Inline Code Editor
+ * Pyodide In-Browser Python Runner, Syntax Highlighter & DataFrame Table Renderer
  * Lazy-loads Pyodide on first "Run" click; auto-loads numpy/pandas/scipy as needed.
  */
 (function () {
@@ -63,7 +63,6 @@
         await ensurePackages(pyodide, code, onStatus);
         onStatus?.('Running...');
 
-        // Redirect stdout & stderr cleanly per run
         pyodide.globals.set('__user_code__', code);
         const wrapper = `
 import sys, io, traceback
@@ -72,19 +71,31 @@ _err = io.StringIO()
 _old_out, _old_err = sys.stdout, sys.stderr
 sys.stdout, sys.stderr = _out, _err
 _exec_error = None
+_df_html = None
+_ns = {}
 try:
-    _ns = {}
     exec(__user_code__, _ns)
+    # Render last DataFrame in namespace as HTML table if pandas is loaded
+    if 'pandas' in sys.modules:
+        import pandas as _pd
+        _dfs = [v for k, v in _ns.items() if not k.startswith('_') and isinstance(v, _pd.DataFrame)]
+        if _dfs:
+            _df_html = _dfs[-1].head(15).to_html(classes='py-df-table', border=0)
 except Exception:
     _exec_error = traceback.format_exc()
 finally:
     sys.stdout, sys.stderr = _old_out, _old_err
-(_out.getvalue(), _err.getvalue(), _exec_error)
+(_out.getvalue(), _err.getvalue(), _exec_error, _df_html)
 `;
         const res = await pyodide.runPythonAsync(wrapper);
-        const [stdout, stderr, execError] = res.toJs();
+        const [stdout, stderr, execError, dfHtml] = res.toJs();
         res.destroy?.();
-        return { stdout: stdout || '', stderr: stderr || '', error: execError || null };
+        return {
+            stdout: stdout || '',
+            stderr: stderr || '',
+            error: execError || null,
+            dfHtml: dfHtml || null
+        };
     }
 
     async function runWithTests(userCode, testCode, { onStatus } = {}) {
@@ -104,6 +115,7 @@ _old_out, _old_err = sys.stdout, sys.stderr
 sys.stdout, sys.stderr = _out, _err
 _exec_error = None
 _test_error = None
+_df_html = None
 _ns = {}
 try:
     exec(__user_code__, _ns)
@@ -114,27 +126,32 @@ if _exec_error is None:
     try:
         _ns['__stdout__'] = _out.getvalue()
         exec(__test_code__, _ns)
+        if 'pandas' in sys.modules:
+            import pandas as _pd
+            _dfs = [v for k, v in _ns.items() if not k.startswith('_') and isinstance(v, _pd.DataFrame)]
+            if _dfs:
+                _df_html = _dfs[-1].head(15).to_html(classes='py-df-table', border=0)
     except AssertionError as ae:
         _test_error = str(ae) or "Assertion failed — check your output or variable values."
     except Exception:
         _test_error = traceback.format_exc()
 
 sys.stdout, sys.stderr = _old_out, _old_err
-(_out.getvalue(), _err.getvalue(), _exec_error, _test_error)
+(_out.getvalue(), _err.getvalue(), _exec_error, _test_error, _df_html)
 `;
         const res = await pyodide.runPythonAsync(wrapper);
-        const [stdout, stderr, execError, testError] = res.toJs();
+        const [stdout, stderr, execError, testError, dfHtml] = res.toJs();
         res.destroy?.();
         return {
             stdout: stdout || '',
             stderr: stderr || '',
             error: execError || null,
             testError: testError || null,
+            dfHtml: dfHtml || null,
             passed: !execError && !testError
         };
     }
 
-    // --- Inline Code Block Enhancement ---
     function isRunnablePythonBlock(pre) {
         if (pre.dataset.noRun === 'true') return false;
         if (pre.classList.contains('font-mono') && pre.classList.contains('text-[10px]')) return false;
@@ -143,12 +160,8 @@ sys.stdout, sys.stderr = _old_out, _old_err
         const codeEl = pre.querySelector('code');
         const text = (codeEl ? codeEl.textContent : pre.textContent).trim();
         if (!text || text.length < 4) return false;
-
-        // Skip shell / JSON / CSS / HTML snippets
         if (/^(pip |python |npm |git |\$ |\{|\[|<|curl )/.test(text)) return false;
-        // Skip blocks that look like pure tabular output without Python syntax
         if (!/[=()\[\]:'"]|import |def |for |print/.test(text)) return false;
-
         return true;
     }
 
@@ -170,7 +183,13 @@ sys.stdout, sys.stderr = _old_out, _old_err
         return { wrapper, outputEl };
     }
 
-    function renderOutput(outputEl, { stdout, stderr, error }, statusText) {
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function renderOutput(outputEl, { stdout, stderr, error, dfHtml }, statusText) {
         outputEl.classList.remove('hidden', 'py-output-error');
         if (statusText) {
             outputEl.innerHTML = `<div class="py-output-status"><span class="py-spinner"></span>${escapeHtml(statusText)}</div>`;
@@ -182,13 +201,14 @@ sys.stdout, sys.stderr = _old_out, _old_err
             return;
         }
         const combined = [stdout, stderr].filter(Boolean).join('\n').trim();
-        outputEl.innerHTML = `<div class="py-output-label">Output</div><pre class="py-output-pre">${escapeHtml(combined || '(Executed successfully — no output)')}</pre>`;
-    }
-
-    function escapeHtml(str) {
-        return str.replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        let html = '';
+        if (dfHtml) {
+            html += `<div class="py-output-label">DataFrame Preview</div><div class="py-df-scroll">${dfHtml}</div>`;
+        }
+        if (combined || !dfHtml) {
+            html += `<div class="py-output-label">Output</div><pre class="py-output-pre">${escapeHtml(combined || '(Executed successfully — no output)')}</pre>`;
+        }
+        outputEl.innerHTML = html;
     }
 
     function attachTabSupport(textarea) {
@@ -203,6 +223,12 @@ sys.stdout, sys.stderr = _old_out, _old_err
         });
     }
 
+    function applySyntaxHighlighting() {
+        if (window.Prism && typeof window.Prism.highlightAll === 'function') {
+            window.Prism.highlightAll();
+        }
+    }
+
     function initInlineRunners() {
         const preBlocks = document.querySelectorAll('.topic-panel pre');
         preBlocks.forEach(pre => {
@@ -210,10 +236,12 @@ sys.stdout, sys.stderr = _old_out, _old_err
             pre.dataset.pyEnhanced = 'true';
 
             const codeEl = pre.querySelector('code');
+            if (codeEl && !codeEl.className.includes('language-')) {
+                codeEl.classList.add('language-python');
+            }
             const originalCode = (codeEl ? codeEl.textContent : pre.textContent).trim();
-            const { wrapper, outputEl } = createOutputPanel(pre);
+            const { outputEl } = createOutputPanel(pre);
 
-            // Toolbar in top-right alongside existing .copy-btn
             const toolbar = document.createElement('div');
             toolbar.className = 'py-inline-toolbar';
 
@@ -232,9 +260,7 @@ sys.stdout, sys.stderr = _old_out, _old_err
             resetBtn.className = 'py-btn py-btn-reset hidden';
             resetBtn.innerHTML = '↺ Reset';
 
-            toolbar.appendChild(runBtn);
-            toolbar.appendChild(editBtn);
-            toolbar.appendChild(resetBtn);
+            toolbar.append(runBtn, editBtn, resetBtn);
             pre.appendChild(toolbar);
 
             let textarea = null;
@@ -274,9 +300,7 @@ sys.stdout, sys.stderr = _old_out, _old_err
             resetBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (textarea) {
-                    textarea.value = originalCode;
-                }
+                if (textarea) textarea.value = originalCode;
                 outputEl.classList.add('hidden');
             });
 
@@ -299,13 +323,18 @@ sys.stdout, sys.stderr = _old_out, _old_err
                 }
             });
         });
+
+        // Highlight after Prism deferred script loads
+        setTimeout(applySyntaxHighlighting, 150);
+        window.addEventListener('load', applySyntaxHighlighting, { once: true });
     }
 
     window.PyRunner = {
         runCode,
         runWithTests,
         escapeHtml,
-        attachTabSupport
+        attachTabSupport,
+        renderOutput
     };
 
     document.addEventListener('DOMContentLoaded', initInlineRunners);

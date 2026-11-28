@@ -97,6 +97,7 @@
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3000);
     }
+    window.showDeviceToast = showDeviceToast;
 
     function pollGamepads(now) {
         const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];

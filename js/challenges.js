@@ -148,12 +148,19 @@
             hintBtn.className = 'py-btn py-btn-hint';
             hintBtn.textContent = '💡 Hint';
 
+            const solutionBtn = document.createElement('button');
+            solutionBtn.type = 'button';
+            solutionBtn.className = 'py-btn py-btn-reset hidden';
+            solutionBtn.textContent = '🔓 Show Solution';
+
             const resetBtn = document.createElement('button');
             resetBtn.type = 'button';
             resetBtn.className = 'py-btn py-btn-reset';
             resetBtn.textContent = '↺ Reset';
 
-            actions.append(runBtn, checkBtn, hintBtn, resetBtn);
+            actions.append(runBtn, checkBtn, hintBtn, solutionBtn, resetBtn);
+
+            let failedAttempts = 0;
 
             const hintBox = document.createElement('div');
             hintBox.className = 'challenge-hint-box hidden';
@@ -172,6 +179,11 @@
 
             hintBtn.addEventListener('click', () => {
                 hintBox.classList.toggle('hidden');
+            });
+
+            solutionBtn.addEventListener('click', () => {
+                hintBox.classList.remove('hidden');
+                hintBox.textContent = `Reference Hint/Answer: ${cfg.hint}`;
             });
 
             resetBtn.addEventListener('click', () => {
@@ -213,13 +225,21 @@
                     if (res.passed) {
                         outputEl.classList.add('py-output-pass');
                         const out = res.stdout.trim();
-                        outputEl.innerHTML = `<div class="py-output-label">✓ Challenge Passed!</div><pre class="py-output-pre">${window.PyRunner.escapeHtml(out || 'All checks passed!')}</pre>`;
+                        let passHtml = '';
+                        if (res.dfHtml) {
+                            passHtml += `<div class="py-output-label">DataFrame Preview</div><div class="py-df-scroll">${res.dfHtml}</div>`;
+                        }
+                        passHtml += `<div class="py-output-label">✓ Challenge Passed!</div><pre class="py-output-pre">${window.PyRunner.escapeHtml(out || 'All checks passed!')}</pre>`;
+                        outputEl.innerHTML = passHtml;
                         badge.classList.remove('hidden');
-                        window.ProgressTracker?.markChallengeSolved(topicId);
+                        const streak = window.ProgressTracker?.markChallengeSolved(topicId) || 1;
+                        if (window.showDeviceToast) window.showDeviceToast(`🔥 Challenge Solved! Streak: ${streak}`);
                     } else {
+                        failedAttempts += 1;
+                        if (failedAttempts >= 2) solutionBtn.classList.remove('hidden');
                         outputEl.classList.add('py-output-error');
                         const msg = res.error || res.testError;
-                        outputEl.innerHTML = `<div class="py-output-label">✗ Not Quite</div><pre class="py-output-pre">${window.PyRunner.escapeHtml(msg)}</pre>`;
+                        outputEl.innerHTML = `<div class="py-output-label">✗ Not Quite (Attempt ${failedAttempts})</div><pre class="py-output-pre">${window.PyRunner.escapeHtml(msg)}</pre>`;
                     }
                 } catch (err) {
                     outputEl.classList.remove('hidden');

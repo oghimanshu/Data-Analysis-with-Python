@@ -144,6 +144,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
                 if (mobileHeader) mobileHeader.style.display = 'none';
+                const mainHdr = document.getElementById('main-header');
+                if (mainHdr) mainHdr.classList.add('hidden');
                 if (mainContent) {
                     mainContent.classList.remove('md:w-4/5');
                     mainContent.classList.add('w-full');
@@ -152,7 +154,15 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 if (sidebar) sidebar.style.removeProperty('display'); // Reset to CSS
                 if (sidebarToggleBtns) sidebarToggleBtns.forEach(btn => btn.style.display = 'flex');
-                if (mobileHeader) mobileHeader.style.display = 'flex';
+                if (mobileHeader) {
+                    if (window.innerWidth < 768) {
+                        mobileHeader.style.removeProperty('display');
+                    } else {
+                        mobileHeader.style.display = 'none';
+                    }
+                }
+                const mainHdr = document.getElementById('main-header');
+                if (mainHdr) mainHdr.classList.remove('hidden');
                 if (mainContent) {
                     mainContent.classList.add('md:w-4/5');
                     mainContent.classList.remove('w-full');

@@ -12,14 +12,15 @@
     function loadState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return { completedTopics: [], solvedChallenges: [] };
+            if (!raw) return { completedTopics: [], solvedChallenges: [], streak: 0 };
             const parsed = JSON.parse(raw);
             return {
                 completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
-                solvedChallenges: Array.isArray(parsed.solvedChallenges) ? parsed.solvedChallenges : []
+                solvedChallenges: Array.isArray(parsed.solvedChallenges) ? parsed.solvedChallenges : [],
+                streak: Number(parsed.streak) || 0
             };
         } catch {
-            return { completedTopics: [], solvedChallenges: [] };
+            return { completedTopics: [], solvedChallenges: [], streak: 0 };
         }
     }
 
@@ -54,12 +55,18 @@
     function markChallengeSolved(id) {
         if (!isChallengeSolved(id)) {
             state.solvedChallenges.push(id);
+            state.streak = (state.streak || 0) + 1;
         }
         if (!isTopicCompleted(id) && CURRICULUM_TOPICS.includes(id)) {
             state.completedTopics.push(id);
         }
         saveState(state);
         syncUI();
+        return state.streak;
+    }
+
+    function getStreak() {
+        return state.streak || 0;
     }
 
     function syncUI() {
@@ -93,6 +100,9 @@
             const doneCount = CURRICULUM_TOPICS.filter(isTopicCompleted).length;
             badge.textContent = `${doneCount}/${CURRICULUM_TOPICS.length} Done`;
         }
+
+        // 4. Refresh Bento Dashboard if present
+        window.UIRedesign?.renderBentoDashboard?.();
     }
 
     function injectTopicCompleteBars() {
@@ -123,6 +133,7 @@
         isChallengeSolved,
         toggleTopicComplete,
         markChallengeSolved,
+        getStreak,
         syncUI
     };
 

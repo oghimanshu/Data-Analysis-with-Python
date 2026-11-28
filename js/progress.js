@@ -47,6 +47,7 @@
             state.completedTopics = state.completedTopics.filter(t => t !== id);
         } else {
             state.completedTopics.push(id);
+            window.launchConfettiBurst?.();
         }
         saveState(state);
         syncUI();

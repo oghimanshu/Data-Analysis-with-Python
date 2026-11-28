@@ -234,6 +234,7 @@
                         badge.classList.remove('hidden');
                         const streak = window.ProgressTracker?.markChallengeSolved(topicId) || 1;
                         if (window.showDeviceToast) window.showDeviceToast(`🔥 Challenge Solved! Streak: ${streak}`);
+                        if (window.launchConfettiBurst) window.launchConfettiBurst();
                     } else {
                         failedAttempts += 1;
                         if (failedAttempts >= 2) solutionBtn.classList.remove('hidden');

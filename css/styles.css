@@ -3903,3 +3903,162 @@ html:not(.dark) .hero-showcase-viz {
 .topic-panel:not(.hidden) > * {
     animation: editorialFadeUp 0.35s ease-out both;
 }
+
+/* ============================================================
+   RAZZLE-DAZZLE POLISH (BORDER BEAM, CONSTELLATION, KPI, CONFETTI)
+   ============================================================ */
+
+.hero-constellation-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#hero > *:not(.hero-constellation-canvas) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Animated Gradient Border Beam on Hero Showcase Card */
+.hero-showcase-card {
+    position: relative;
+}
+
+.hero-showcase-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--beam-angle, 0deg), transparent 0deg, transparent 290deg, #22d3ee 325deg, #6366f1 350deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: beamSpin 5s linear infinite;
+}
+
+@property --beam-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes beamSpin {
+    to { --beam-angle: 360deg; }
+}
+
+/* Live Terminal Cursor in Hero Showcase */
+.hero-showcase-code code::after {
+    content: '▍';
+    display: inline-block;
+    margin-left: 2px;
+    color: #22d3ee;
+    animation: cursorBlink 1s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+    to { visibility: hidden; }
+}
+
+/* Shimmer Sweep on Primary CTA */
+.bento-continue-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.bento-continue-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    animation: ctaShimmer 3.5s ease-in-out infinite;
+}
+
+@keyframes ctaShimmer {
+    0%, 60% { left: -120%; }
+    100% { left: 160%; }
+}
+
+/* Hero KPI Counter Strip */
+.hero-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.hero-kpi-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem 0.5rem;
+    border-radius: 0.85rem;
+    background: rgba(17, 17, 20, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html:not(.dark) .hero-kpi-item {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+.hero-kpi-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #22d3ee, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-kpi-lbl {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-top: 0.1rem;
+}
+
+/* Confetti Burst */
+.razzle-confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10001;
+    overflow: hidden;
+}
+
+.razzle-confetti-piece {
+    position: fixed;
+    bottom: 20vh;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    animation: confettiFly 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes confettiFly {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4);
+    }
+}
+
+html.lite-mode .hero-showcase-card::after,
+html.lite-mode .bento-continue-btn::after,
+html.lite-mode .hero-showcase-code code::after {
+    display: none !important;
+    animation: none !important;
+}

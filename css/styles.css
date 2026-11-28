@@ -3619,3 +3619,287 @@ html.lite-mode.dark #sidebar {
     background: #020617 !important;
     border-color: #334155 !important;
 }
+
+/* ============================================================
+   HIGH-CRAFT EDITORIAL TECH DESIGN OVERHAUL (10 UPGRADES)
+   ============================================================ */
+
+/* #1 & #3: Atmospheric Dot-Grid Canvas & Obsidian Surfaces */
+html.dark body,
+html.dark #main-content {
+    background-color: #09090b !important;
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.16), transparent),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 24px 24px !important;
+}
+
+html:not(.dark) body,
+html:not(.dark) #main-content {
+    background-color: #fafafa !important;
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.09), transparent),
+        radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 24px 24px !important;
+}
+
+html.dark #hero {
+    background: transparent !important;
+}
+
+html.dark .topic-panel {
+    background: #111114 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html:not(.dark) .topic-panel {
+    background: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.dark #sidebar {
+    background: rgba(9, 9, 11, 0.88) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark #main-header {
+    background: rgba(9, 9, 11, 0.78) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* #2: Display (Space Grotesk) + Monospace (JetBrains Mono) Typography */
+h1, h2, h3, .bento-metric, .bento-next-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+    letter-spacing: -0.025em;
+}
+
+code, pre, kbd, .py-inline-editor, .challenge-editor, .topic-micro-badge {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+
+/* #9: Monospace Micro-Badge above Section h2 */
+.topic-micro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.65rem;
+    margin-bottom: 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--module-accent, #22d3ee);
+    background: color-mix(in srgb, var(--module-accent, #22d3ee) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--module-accent, #22d3ee) 30%, transparent);
+}
+
+/* #6: Color-Coded Module Accents */
+.topic-panel[data-module="foundations"] { --module-accent: #06b6d4; }
+.topic-panel[data-module="numpy"]       { --module-accent: #6366f1; }
+.topic-panel[data-module="pandas"]      { --module-accent: #10b981; }
+.topic-panel[data-module="analysis"]    { --module-accent: #8b5cf6; }
+.topic-panel[data-module="capstone"]    { --module-accent: #f59e0b; }
+
+.topic-panel[data-module] {
+    border-top: 2px solid color-mix(in srgb, var(--module-accent, #6366f1) 65%, transparent) !important;
+}
+
+/* #5: Mac-style Code Window Chrome */
+.py-code-wrapper {
+    border-radius: 0.85rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: #0c0c0f;
+}
+
+.py-code-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.85rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.py-chrome-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.py-chrome-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.py-chrome-dots span:nth-child(1) { background: #ff5f56; }
+.py-chrome-dots span:nth-child(2) { background: #ffbd2e; }
+.py-chrome-dots span:nth-child(3) { background: #27c93f; }
+
+.py-chrome-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+.py-code-wrapper > pre {
+    background: #0c0c0f !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding-top: 2.5rem;
+}
+
+/* #4: Interactive Hero Showcase Card */
+.hero-showcase {
+    max-width: 64rem;
+    margin: 2rem auto 0;
+    padding: 0 1rem;
+    width: 100%;
+}
+
+.hero-showcase-card {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1.1rem;
+    background: rgba(17, 17, 20, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-align: left;
+}
+
+html:not(.dark) .hero-showcase-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 768px) {
+    .hero-showcase-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hero-showcase-code {
+    background: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+    overflow-x: auto;
+}
+
+.hero-showcase-viz {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+html:not(.dark) .hero-showcase-viz {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+.hero-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 88px;
+    margin-top: 0.75rem;
+}
+
+.hero-bar {
+    flex: 1;
+    border-radius: 0.35rem 0.35rem 0 0;
+    background: linear-gradient(180deg, #22d3ee, #6366f1);
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* #7: Spotlight Hover Cards (cursor-tracking --mx / --my) */
+.bento-cell,
+.practice-box,
+.homework-box {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.bento-cell::before,
+.practice-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.14), transparent 65%);
+}
+
+.bento-cell:hover::before,
+.practice-box:hover::before {
+    opacity: 1;
+}
+
+.bento-cell:hover {
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    transform: translateY(-2px);
+}
+
+/* #8: Custom Editorial Callouts */
+.practice-box {
+    border-left: 4px solid var(--module-accent, #10b981) !important;
+    border-radius: 0.75rem !important;
+    background: rgba(16, 185, 129, 0.06) !important;
+}
+
+.homework-box {
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 0.75rem !important;
+    background: rgba(245, 158, 11, 0.06) !important;
+}
+
+/* #10: Refined Slim Scrollbars & Staggered Entrance */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.6);
+}
+
+@keyframes editorialFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.topic-panel:not(.hidden) > * {
+    animation: editorialFadeUp 0.35s ease-out both;
+}

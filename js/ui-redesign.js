@@ -325,10 +325,131 @@
         renderBentoDashboard
     };
 
+    // 5. Color-Coded Module Accents & Monospace Micro-Badges
+    function initModuleBadgesAndAccents() {
+        const moduleMap = {
+            topicA: ['foundations', '00 / FOUNDATIONS'],
+            topicB: ['foundations', '00 / FOUNDATIONS'],
+            topicC: ['foundations', '00 / FOUNDATIONS'],
+            topicD: ['foundations', '00 / FOUNDATIONS'],
+            topicE: ['foundations', '00 / FOUNDATIONS'],
+            topicF: ['foundations', '00 / FOUNDATIONS'],
+            topicG: ['foundations', '00 / FOUNDATIONS'],
+            topicH: ['foundations', '00 / FOUNDATIONS'],
+            topicI: ['foundations', '00 / FOUNDATIONS'],
+            topic1: ['numpy', '01 / PRINCIPLES'],
+            topic2: ['numpy', '01 / NUMPY OPS'],
+            topic3: ['numpy', '01 / SLICING'],
+            topic3b: ['numpy', '01 / STATISTICS'],
+            topic4: ['numpy', '01 / MEMORY'],
+            topic5: ['pandas', '02 / DATAFRAMES'],
+            topic6: ['pandas', '02 / GROUPBY'],
+            topic7: ['pandas', '02 / AGGREGATION'],
+            merging: ['pandas', '02 / MERGING'],
+            topic8: ['analysis', '03 / DATA INTEGRITY'],
+            topic9: ['analysis', '03 / WEO CASE STUDY'],
+            topic10: ['analysis', '03 / TRADE MATRIX'],
+            viz: ['capstone', '04 / VISUALISATION'],
+            kendrick: ['capstone', '04 / NARRATIVE STUDY'],
+            grammy: ['capstone', '04 / GRAMMY ANALYTICS'],
+            govdata: ['capstone', '04 / PIPELINES'],
+            geopandas: ['capstone', '04 / GEOSPATIAL']
+        };
+
+        Object.entries(moduleMap).forEach(([id, [mod, label]]) => {
+            const panel = document.getElementById(id);
+            if (!panel) return;
+            panel.dataset.module = mod;
+            const h2 = panel.querySelector('h2');
+            if (h2 && !panel.querySelector('.topic-micro-badge')) {
+                const badge = document.createElement('div');
+                badge.className = 'topic-micro-badge';
+                badge.textContent = label;
+                h2.parentNode.insertBefore(badge, h2);
+            }
+        });
+    }
+
+    // 6. Interactive Hero Showcase Card
+    function initHeroShowcase() {
+        const hero = document.getElementById('hero');
+        const bento = document.getElementById('bento-progress-dashboard');
+        if (!hero || document.getElementById('hero-showcase')) return;
+
+        const presets = [
+            {
+                name: 'Pandas GroupBy',
+                code: `df.groupby("Genre")["Streams"]\n  .agg(["mean", "sum"])\n  .sort_values("sum", ascending=False)`,
+                bars: [38, 62, 85, 52, 94, 71],
+                metric: '94.2M avg'
+            },
+            {
+                name: 'NumPy Vectorize',
+                code: `z_scores = (x - np.mean(x)) / np.std(x)\noutliers = x[np.abs(z_scores) > 2.0]\nprint(f"Found {len(outliers)} anomalies")`,
+                bars: [24, 48, 76, 92, 41, 64],
+                metric: '100x faster'
+            }
+        ];
+
+        let idx = 0;
+        const wrap = document.createElement('div');
+        wrap.id = 'hero-showcase';
+        wrap.className = 'hero-showcase';
+
+        function render() {
+            const p = presets[idx];
+            wrap.innerHTML = `
+                <div class="hero-showcase-card">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bento-kicker">Live In-Browser Python</span>
+                            <button type="button" class="subnav-pill" id="hero-preset-toggle">Switch: ${p.name} ↻</button>
+                        </div>
+                        <pre class="hero-showcase-code"><code>${p.code}</code></pre>
+                    </div>
+                    <div class="hero-showcase-viz">
+                        <div class="flex items-center justify-between">
+                            <span class="bento-kicker">Instant Output Preview</span>
+                            <span class="text-xs font-bold text-emerald-400">${p.metric}</span>
+                        </div>
+                        <div class="hero-bars">
+                            ${p.bars.map(h => `<div class="hero-bar" style="height:${h}%"></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            wrap.querySelector('#hero-preset-toggle')?.addEventListener('click', () => {
+                idx = (idx + 1) % presets.length;
+                render();
+            });
+        }
+
+        render();
+        if (bento && bento.parentNode) {
+            bento.parentNode.insertBefore(wrap, bento);
+        } else {
+            hero.appendChild(wrap);
+        }
+    }
+
+    // 7. Cursor-tracking Spotlight Glow
+    function initSpotlightHover() {
+        document.addEventListener('mousemove', (e) => {
+            const card = e.target.closest('.bento-cell, .practice-box');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initCollapsibleSidebar();
+        initModuleBadgesAndAccents();
         initTopicSubNav();
         initHeaderControls();
         renderBentoDashboard();
+        initHeroShowcase();
+        initSpotlightHover();
     });
 })();

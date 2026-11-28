@@ -386,8 +386,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', toggleTheme));
 
-    // Restore Theme with V2 Logic
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    // Restore Theme with V2 Logic (Dark-first Obsidian default)
+    const savedTheme = localStorage.getItem('theme') || 'dark';
     const html = document.documentElement;
     const body = document.body;
 

@@ -170,7 +170,11 @@ sys.stdout, sys.stderr = _old_out, _old_err
         if (!wrapper.classList.contains('py-code-wrapper')) {
             wrapper = document.createElement('div');
             wrapper.className = 'py-code-wrapper';
+            const chrome = document.createElement('div');
+            chrome.className = 'py-code-chrome';
+            chrome.innerHTML = `<div class="py-chrome-dots"><span></span><span></span><span></span></div><span class="py-chrome-lang">Python 3</span>`;
             pre.parentNode.insertBefore(wrapper, pre);
+            wrapper.appendChild(chrome);
             wrapper.appendChild(pre);
         }
 

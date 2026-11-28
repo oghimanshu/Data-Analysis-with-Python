@@ -3134,3 +3134,140 @@ html:not(.dark) .challenge-hint-box {
     border: 1px solid rgba(16, 185, 129, 0.35);
     white-space: nowrap;
 }
+
+/* ============================================================
+   CROSS-DEVICE COMPATIBILITY (MOBILE, PC, TV, ARCADE)
+   ============================================================ */
+
+/* Prevent horizontal overflow on all screen sizes */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Dynamic viewport height for mobile browser address bars */
+.min-h-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* High-contrast focus ring for TV D-Pad, Arcade Stick & Keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid #22d3ee !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 5px rgba(34, 211, 238, 0.28) !important;
+}
+
+/* Gamepad connection toast */
+.device-toast {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    padding: 0.65rem 1.2rem;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.94);
+    color: #22d3ee;
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    max-width: 92vw;
+    text-align: center;
+}
+
+/* Touch-friendly minimum target sizes */
+@media (pointer: coarse), (max-width: 768px) {
+    .nav-link,
+    .prog-btn,
+    .topic-complete-btn,
+    .py-btn {
+        min-height: 44px;
+    }
+
+    .topic-panel {
+        padding: 1.25rem !important;
+    }
+
+    .progress-pill-container {
+        bottom: 0.75rem !important;
+        padding: 0.5rem 0.85rem !important;
+        gap: 0.5rem !important;
+    }
+}
+
+/* Small / 4:3 Arcade & Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .py-inline-toolbar {
+        position: static;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+
+    .py-code-wrapper > pre {
+        padding-top: 0.85rem;
+    }
+
+    .copy-btn {
+        top: 0.5rem !important;
+        right: 0.5rem !important;
+    }
+
+    .progress-mastery-badge {
+        display: none;
+    }
+}
+
+/* 10-Foot TV UI & Overscan Safe-Area (1800px+ and 4K) */
+@media (min-width: 1800px) {
+    html {
+        font-size: 18px;
+    }
+
+    #main-content {
+        padding: 2vh 2.5vw;
+    }
+
+    .topic-panel {
+        max-width: 1320px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+@media (min-width: 2400px) {
+    html {
+        font-size: 21px;
+    }
+}
+
+/* Reduced Motion & Low-Power / Embedded Browser Fallbacks */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .progress-pill-container,
+    #sidebar,
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.96) !important;
+    }
+
+    .dark .progress-pill-container,
+    .dark #sidebar,
+    .dark .glass-panel {
+        background: rgba(15, 23, 42, 0.96) !important;
+    }
+}

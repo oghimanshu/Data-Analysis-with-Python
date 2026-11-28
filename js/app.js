@@ -101,6 +101,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- NAVIGATION LOGIC ---
     window.switchTopic = function (topicId) {
         if (!topicId) return;
+        if (!document.getElementById(topicId)) {
+            console.warn(`[NAV] Unknown topic "${topicId}", falling back to home`);
+            topicId = 'home';
+        }
         console.log(`[NAV] Switching to topic: ${topicId}`);
 
         try {
@@ -203,6 +207,29 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('[INIT] Found navLinks:', navLinks.length);
     console.log('[INIT] Found topicPanels:', topicPanels.length);
     switchTopic(hash);
+
+    // Sync browser Back/Forward navigation
+    window.addEventListener('hashchange', () => {
+        const nextHash = window.location.hash.replace('#', '') || 'home';
+        if (nextHash !== currentTopic) {
+            switchTopic(nextHash);
+        }
+    });
+
+    // Clear stale mobile inline sidebar transforms when resizing to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768 && sidebar) {
+            sidebar.style.removeProperty('transform');
+            sidebar.setAttribute('data-mobile-open', 'false');
+            if (overlay) overlay.classList.add('hidden');
+            document.body.style.overflow = '';
+            if (currentTopic === 'home') {
+                sidebar.style.display = 'none';
+            } else {
+                sidebar.style.removeProperty('display');
+            }
+        }
+    });
 
     // Event Delegation for Nav
     document.addEventListener('click', (e) => {
@@ -463,6 +490,9 @@ document.addEventListener('DOMContentLoaded', () => {
             switchTopic(next);
         };
     }
+
+    // Ensure progress pill reflects initial hash load
+    updateProgressPill(currentTopic);
 
     // --- MAPS ---
     function initMaps() {
